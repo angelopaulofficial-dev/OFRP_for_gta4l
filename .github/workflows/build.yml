@@ -20,9 +20,15 @@ jobs:
 
       - name: Sync OrangeFox 16.0
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/fox_16.0"
           git clone https://gitlab.com/OrangeFox/sync.git "$GITHUB_WORKSPACE/of-sync"
-          "$GITHUB_WORKSPACE/of-sync/orangefox_sync.sh" --branch 16.0 --path "$GITHUB_WORKSPACE/fox_16.0"
+          mkdir -p "$GITHUB_WORKSPACE/fox_16.0"
+          cd "$GITHUB_WORKSPACE/of-sync"
+          chmod +x orangefox_sync.sh
+          ./orangefox_sync.sh --branch 16.0 --path "$GITHUB_WORKSPACE/fox_16.0"
+    
+          echo "=== OrangeFox source ==="
+          ls -la "$GITHUB_WORKSPACE/fox_16.0"
+          test -f "$GITHUB_WORKSPACE/fox_16.0/build/envsetup.sh"
 
       - name: Install gta4l trees and exact prebuilt kernel
         run: |
