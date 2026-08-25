@@ -52,9 +52,17 @@ jobs:
           export OF_ENABLE_ALL_PARTITION_TOOLS=1
           export OF_MAINTAINER=gta4l
           export FOX_VARIANT=Android16
+          ls -la
+          find . -maxdepth 3 -name envsetup.sh -o -name "vendorsetup.sh"
+
+          test -f build/envsetup.sh || {
+            echo "ERROR: OrangeFox source is incomplete"
+            exit 1
+          }
+
           source build/envsetup.sh
           lunch omni_gta4l-eng
-          mka adbd recoveryimage
+          mka recoveryimage
 
       - name: Validate recovery size
         run: |
