@@ -67,7 +67,7 @@ jobs:
           }
 
           source build/envsetup.sh
-          lunch omni_gta4l-eng
+          lunch lineage_gta4l-eng
           mka recoveryimage
 
       - name: Validate recovery size
