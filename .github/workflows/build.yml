@@ -37,7 +37,6 @@ jobs:
         run: |
           cd "$GITHUB_WORKSPACE/fox_16.0"
           git clone --depth=1 -b lineage-23.2 https://github.com/LineageOS/android_hardware_samsung hardware/samsung
-          git clone --depth=1 -b lineage-23.2 https://github.com/LineageOS/android_device_qcom_sepolicy_vndr device/qcom/sepolicy_vndr
           git clone --depth=1 -b lineage-23.2 https://github.com/TheMuppets/proprietary_vendor_samsung_gta4l vendor/samsung/gta4l
           git clone --depth=1 -b lineage-23.2 https://github.com/TheMuppets/proprietary_vendor_samsung_gta4l-common vendor/samsung/gta4l-common
 
