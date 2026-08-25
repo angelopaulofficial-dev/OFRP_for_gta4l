@@ -58,6 +58,7 @@ jobs:
           export OF_ENABLE_ALL_PARTITION_TOOLS=1
           export OF_MAINTAINER=gta4l
           export FOX_VARIANT=Android16
+          export RELEASE_CONFIG=trunk_staging
           ls -la
           find . -maxdepth 3 -name envsetup.sh -o -name "vendorsetup.sh"
 
