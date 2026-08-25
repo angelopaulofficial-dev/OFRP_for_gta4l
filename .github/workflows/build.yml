@@ -1,0 +1,75 @@
+name: OrangeFox 16.0 - SM-T505 gta4l
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout device configuration
+        uses: actions/checkout@v4
+
+      - name: Build environment
+        run: |
+          sudo apt-get update
+          sudo apt-get -y upgrade
+          git clone https://gitlab.com/OrangeFox/misc/scripts
+          sudo bash scripts/setup/android_build_env.sh
+          echo "$(pwd)" >> "$GITHUB_PATH"
+
+      - name: Sync OrangeFox 16.0
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/fox_16.0"
+          git clone https://gitlab.com/OrangeFox/sync.git "$GITHUB_WORKSPACE/of-sync"
+          "$GITHUB_WORKSPACE/of-sync/orangefox_sync.sh" --branch 16.0 --path "$GITHUB_WORKSPACE/fox_16.0"
+
+      - name: Install gta4l trees and exact prebuilt kernel
+        run: |
+          cd "$GITHUB_WORKSPACE/fox_16.0"
+          mkdir -p device/samsung kernel/samsung/sm6115
+          cp -a "$GITHUB_WORKSPACE/device/samsung/gta4l" device/samsung/
+          cp -a "$GITHUB_WORKSPACE/device/samsung/gta4l-common" device/samsung/
+          mkdir -p kernel/samsung/sm6115/arch/arm64/boot
+          cp "$GITHUB_WORKSPACE/device/samsung/gta4l/prebuilt/Image.gz" kernel/samsung/sm6115/arch/arm64/boot/Image.gz
+
+      - name: Fetch LineageOS dependencies
+        run: |
+          cd "$GITHUB_WORKSPACE/fox_16.0"
+          git clone --depth=1 -b lineage-23.2 https://github.com/LineageOS/android_hardware_samsung hardware/samsung
+          git clone --depth=1 -b lineage-23.2 https://github.com/LineageOS/android_device_qcom_sepolicy_vndr device/qcom/sepolicy_vndr
+          git clone --depth=1 -b lineage-23.2 https://github.com/TheMuppets/proprietary_vendor_samsung_gta4l vendor/samsung/gta4l
+          git clone --depth=1 -b lineage-23.2 https://github.com/TheMuppets/proprietary_vendor_samsung_gta4l-common vendor/samsung/gta4l-common
+
+      - name: Build
+        run: |
+          cd "$GITHUB_WORKSPACE/fox_16.0"
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=gta4l
+          export FOX_AB_DEVICE=0
+          export OF_FORCE_PREBUILT_KERNEL=1
+          export OF_DEFAULT_KEYMASTER_VERSION=4.0
+          export OF_DISABLE_MIUI_SPECIFIC_FEATURES=1
+          export OF_ENABLE_ALL_PARTITION_TOOLS=1
+          export OF_MAINTAINER=gta4l
+          export FOX_VARIANT=Android16
+          source build/envsetup.sh
+          lunch omni_gta4l-eng
+          mka adbd recoveryimage
+
+      - name: Validate recovery size
+        run: |
+          cd "$GITHUB_WORKSPACE/fox_16.0"
+          IMG=$(find out/target/product/gta4l -maxdepth 1 -type f \( -name 'OrangeFox*.img' -o -name 'recovery.img' \) | head -n1)
+          test -n "$IMG"
+          SIZE=$(stat -c%s "$IMG")
+          echo "Recovery: $IMG ($SIZE bytes)"
+          test "$SIZE" -le 103546880
+
+      - name: Upload recovery
+        uses: actions/upload-artifact@v4
+        with:
+          name: OFRP-16.0-gta4l
+          path: |
+            fox_16.0/out/target/product/gta4l/OrangeFox*.img
+            fox_16.0/out/target/product/gta4l/recovery.img

@@ -1,0 +1,9 @@
+# OrangeFox 16.0 configuration for Samsung Galaxy Tab A7 LTE (SM-T505 / gta4l)
+export FOX_BUILD_DEVICE=gta4l
+export FOX_AB_DEVICE=0
+export OF_FORCE_PREBUILT_KERNEL=1
+export OF_DEFAULT_KEYMASTER_VERSION=4.0
+export OF_DISABLE_MIUI_SPECIFIC_FEATURES=1
+export OF_ENABLE_ALL_PARTITION_TOOLS=1
+export OF_MAINTAINER="gta4l"
+export FOX_VARIANT="Android16"
