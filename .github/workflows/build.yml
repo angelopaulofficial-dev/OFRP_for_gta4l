@@ -67,7 +67,7 @@ jobs:
           }
 
           source build/envsetup.sh
-          lunch
+          cat device/samsung/gta4l/vendorsetup.sh
           mka recoveryimage
 
       - name: Validate recovery size
