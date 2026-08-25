@@ -20,7 +20,7 @@ jobs:
 
       - name: Sync OrangeFox 16.0
         run: |
-          git clone https://gitlab.com/OrangeFox/sync.git "$GITHUB_WORKSPACE/of-sync"
+          git clone https://github.com/OrangeFox16/sync.git "$GITHUB_WORKSPACE/of-sync"
           mkdir -p "$GITHUB_WORKSPACE/fox_16.0"
           cd "$GITHUB_WORKSPACE/of-sync"
           chmod +x orangefox_sync.sh
